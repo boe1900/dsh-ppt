@@ -3,18 +3,18 @@
 从 [dataelement/dsh-desktop](https://github.com/dataelement/dsh-desktop) 提取的独立 **DSH / DeepSeek Harness 插件**。一个包包含 PPT 按钮、模板选择、PPTD 编写与校验、预览和可编辑 PPTX 导出，无需 Electron 或原 Desktop 仓库。
 
 - 16 套模板、192 个版式，保留英文/中文 PPTD 示例和本地预览图。
-- 提供 DeepSeek Harness `0.2.1-rc.5` 原生 **PPT 预设**；PPT 工具、Skill 和基础工作工具都随 preset 挂载。
+- 提供 DeepSeek Harness `0.2.1-rc.5` / `0.3.0-rc.2` 原生 **PPT 预设**；PPT 工具、Skill 和基础工作工具都随 preset 挂载。
 - 支持 AI 制作自定义模板、逐页预览、保存后继续编辑、更新原模板或另存为，以及模板包导入导出。
 - 保留原有文件授权、路径限制、写入哈希检查、版本记录和导出校验。
 - 提供 `dsh-pptd` 命令行和 `@cola1900/dsh-ppt/pptd` JavaScript API。
 
 ## 安装
 
-需要 Node.js `^22.19.0 || >=24.0.0`，以及 DeepSeek Harness Web / Desktop。DSH peer 依赖声明为 `^0.2.1-rc.5`，开发依赖固定为 `0.2.1-rc.5`。本次核心升级使用宿主的工作目录和沙箱策略服务，不再声明兼容旧的 `0.1.7` / `0.2.0` 接口。
+需要 Node.js `^22.19.0 || >=24.0.0`，以及 DeepSeek Harness Web / Desktop。DSH peer 依赖声明为 `^0.2.1-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2`，Cordis 为 `~4.0.5 || ~4.2.0`；开发依赖固定为 `0.3.0-rc.2`（Cordis `4.2.1`）。本次核心升级使用宿主的工作目录和沙箱策略服务，不再声明兼容旧的 `0.1.7` / `0.2.0` 接口。
 
 此版本只支持新版 Agent Preset 架构，不兼容旧版 `.agent-presets` 目录加载方式。
 
-验证基线为 `0.2.1-rc.5`。执行 `npm ci && npm run check` 可复现预设接入、模板上下文、可编辑 PPTX 导出和自定义模板生命周期测试。
+验证基线为 `0.3.0-rc.2`，同时保持 `0.2.1-rc.5` 兼容。执行 `npm ci && npm run check` 可复现预设接入、模板上下文、可编辑 PPTX 导出和自定义模板生命周期测试。
 
 从 [公共 npm 包](https://www.npmjs.com/package/@cola1900/dsh-ppt) 直接安装到目标 DSH profile：
 
@@ -70,7 +70,7 @@ dsh-pptd render /path/to/deck -o /path/to/output.pptx --json
 
 ## 开发
 
-`lib/` 是上游维护的 JavaScript 运行时代码；`src/client.js` 是本项目输入框客户端，`src/personal-template-manager.js` 提供自定义模板交互。`presets/ppt.patch.yml` 是 Harness `0.2.1` 系列的原生 Agent Preset 声明，安装 bundle 后由 profile 直接加载。完整原始 TypeScript 源码不在上游提取基线中。
+`lib/` 是上游维护的 JavaScript 运行时代码；`src/client.js` 是本项目输入框客户端，`src/personal-template-manager.js` 提供自定义模板交互。`presets/ppt.patch.yml` 是 Harness `0.2.1` / `0.3.0` 系列的原生 Agent Preset 声明，安装 bundle 后由 profile 直接加载。完整原始 TypeScript 源码不在上游提取基线中。
 
 `skills/dsh-ppt/references/` 保存模板元数据、设计说明、双语源文件和预览。修改元数据或预览后执行 `npm run build`，生成模板目录、预览白名单和客户端预览映射。构建使用已随包保存的预览，不依赖网络或原桌面工程。修改版式后可用 `dsh-pptd screenshot` 重新生成图片，再更新对应的 JPG 预览。
 

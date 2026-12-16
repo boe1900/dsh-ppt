@@ -15,8 +15,6 @@ import yaml from 'js-yaml';
 import { Context } from '@deepseek-ai/cordis';
 import { agentEvents, assembleContextFor } from '@deepseek-ai/dsh-agent';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
-import { Session } from '@deepseek-ai/dsh-session';
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots';
 import { SkillRegistry } from '@deepseek-ai/dsh-skill';
 import { SystemPrompt, renderPrompt } from '@deepseek-ai/dsh-system-prompt';
 import manifest from '../package.json' with { type: 'json' };
@@ -25,10 +23,18 @@ import { previewFiles } from '../lib/preview-manifest.js';
 import { createPreviewHandler } from '../lib/preview-assets.js';
 import { checkPptdProject, loadPptdProject } from '../lib/pptd.js';
 import * as pptPreset from '../lib/preset.js';
+import { createSession, provideSessionProjections } from './helpers/session.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const references = path.join(root, 'skills/dsh-ppt/references');
 const cli = path.join(root, 'lib/bin.js');
+
+async function loadSlotCore() {
+  let entry;
+  const source = await readFile(path.join(root, 'node_modules/@deepseek-ai/dsh-client-ui-slots/lib/client.js'), 'utf8');
+  vm.runInNewContext(source, { window: { __ModuleLoader__: { load: value => { entry = value; } } }, queueMicrotask });
+  return entry.factory(createRequire(import.meta.url)).SlotCore;
+}
 
 test('PPT persona renders with the prompt variables provided by Harness rc.5', async t => {
   const schema = yaml.DEFAULT_SCHEMA.extend(new yaml.Type('tag:yaml.org,2002:js', { kind: 'scalar' }));
@@ -36,6 +42,7 @@ test('PPT persona renders with the prompt variables provided by Harness rc.5', a
   const { config } = preset.config.plugins.find(plugin => plugin.id === 'persona');
   const ctx = new Context();
   t.after(() => ctx.fiber.dispose());
+  provideSessionProjections(ctx);
   await ctx.plugin(SystemPrompt, { includeHarnessIdentity: false, personaPrefix: config.prefix, personaSuffix: config.suffix ?? '' });
   ctx.systemPrompt.variable('provider', () => 'test-provider');
   ctx.systemPrompt.variable('model', () => 'test-model');
@@ -85,6 +92,7 @@ test('Cordis loads the single bundle, scopes PPT mode, and exports an editable d
     routes.set(route.path, route);
     return () => routes.delete(route.path);
   } });
+  provideSessionProjections(ctx);
   const prompt = ctx.plugin(SystemPrompt, { includeHarnessIdentity: false, personaPrefix: 'Default persona.' });
   const skills = ctx.plugin(SkillRegistry);
   await prompt;
@@ -103,7 +111,7 @@ test('Cordis loads the single bundle, scopes PPT mode, and exports an editable d
   const sessionId = randomUUID();
   assert.equal((await rpc('state', { sessionId })).value.data.templates.length, 16);
   assert.equal((await rpc('template/select', { sessionId, templateId: 'dsh-blue-professional', mode: 'ppt' })).value.status, 'ok');
-  const createAgent = (id, preset) => ({ id, session: Session.create(id, undefined, {
+  const createAgent = (id, preset) => ({ id, session: createSession(id, undefined, {
     version: 4, id, createdAt: Date.now(), cwd: workspace, isSeeded: false,
     ...(preset === undefined ? {} : { agentPreset: preset }),
   }) });
@@ -121,7 +129,7 @@ test('Cordis loads the single bundle, scopes PPT mode, and exports an editable d
   for (const message of decision.messages) agent.session.append('user/message', message, { surfaceOp: 'append' });
   assert.deepEqual((await preStep(agent, 2)).messages.slice(1).map(message => message.source.kind), ['dsh-ppt-composer'], 'Tool steps replace authoritative context and retain the active Skill');
   assert.deepEqual((await preStep(agent)).messages.slice(1).map(message => message.source.kind), ['dsh-ppt-composer'], 'Later turns retain the existing skill');
-  const restored = { id: agent.id, session: Session.create(agent.id, agent.session.snapshotEvents(), agent.session.header) };
+  const restored = { id: agent.id, session: createSession(agent.id, agent.session.snapshotEvents(), agent.session.header) };
   assert.match((await preStep(restored)).messages.at(-1).content[0].text, /selected_template_id: dsh-blue-professional/);
   const standard = createAgent(randomUUID(), 'ppt');
   standard.session.append('agent-preset/selected', { agentPreset: 'standard' });
@@ -225,6 +233,7 @@ test('native PPT preset shows a one-time template picker below the composer', as
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   const client = entry.factory(require);
+  const SlotCore = await loadSlotCore();
   const slots = new SlotCore();
   slots.register({ name: 'root', children: {
     'conversation.input.dock': { kind: 'list', scope: 'session' },

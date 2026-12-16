@@ -6,7 +6,6 @@ import test from 'node:test';
 import { Context } from '@deepseek-ai/cordis';
 import { agentEvents } from '@deepseek-ai/dsh-agent';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
-import { Session } from '@deepseek-ai/dsh-session';
 import { SkillRegistry } from '@deepseek-ai/dsh-skill';
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import sharp from 'sharp';
@@ -15,6 +14,7 @@ import * as preset from '../lib/preset.js';
 import { normalizeTemplateAuthoring } from '../lib/template-authoring.js';
 import { AuthoredTemplateLibrary } from '../lib/authored-templates.js';
 import { MAX_TEMPLATE_DESIGN_BYTES, parseTemplateDesign } from '../lib/template-design.js';
+import { createSession, provideSessionProjections } from './helpers/session.mjs';
 
 test('a content update between source capture and checkout cannot publish a mixed template copy', { timeout: 180000 }, async t => {
   const f = await fixture(t);
@@ -138,6 +138,7 @@ async function fixture(t, services = {}) {
   ctx.provide('workingDirectory', { ensure: async () => workspace });
   ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: workspace }) });
   ctx.provide('webServer', { register: () => () => {} });
+  provideSessionProjections(ctx);
   const prompt = ctx.plugin(SystemPrompt, { includeHarnessIdentity: false });
   const skills = ctx.plugin(SkillRegistry);
   await prompt; await skills;
@@ -156,7 +157,7 @@ async function fixture(t, services = {}) {
   };
   const agents = new Map();
   const agentFor = id => {
-    if (!agents.has(id)) agents.set(id, { id, session: Session.create(id, undefined, {
+    if (!agents.has(id)) agents.set(id, { id, session: createSession(id, undefined, {
       version: 4, id, createdAt: Date.now(), cwd: workspace, isSeeded: false, agentPreset: 'ppt',
     }) });
     return agents.get(id);

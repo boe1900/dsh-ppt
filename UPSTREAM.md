@@ -17,7 +17,7 @@
 
 上游的 Office 预览依赖其对 `@deepseek-ai/libreoffice-kit@0.1.5` 添加的逐图回调补丁。本项目使用公开 SDK 的 `renderImages` 返回结果按页发布预览，保留批次、页数、取消及资源预算检查，不修改宿主依赖。
 
-Harness 接口以 `0.2.1-rc.5` 为兼容和开发基线。PPTD 工具通过宿主的 `workingDirectory` 与 `sandboxPolicy` 服务取得实际目录和权限。CLI 与插件共用 `pptd.js` 的解析、校验和导出实现，嵌套字段规则集中在 `pptd-schema.js`。CLI 的快速 SVG/PNG 预览仍是独立的草图渲染，正式模板预览使用 Office 渲染结果。
+Harness 接口以 `0.3.0-rc.2` 为兼容和开发基线，同时保留对 `0.2.1-rc.5` 的 peer 声明。上游 `upgrade/harness-0.3.0-rc.1` 分支的 ppt-runtime 仅调整了 peer 版本范围，运行时代码无改动；本次同步放宽 DSH peer 至 `0.3.0-rc.1 || 0.3.0-rc.2`、Cordis 至 `~4.2.0`，并将 `@deepseek-ai/schemastery` 升级到 `~3.20.0` 以满足 0.3.0 依赖。PPTD 工具通过宿主的 `workingDirectory` 与 `sandboxPolicy` 服务取得实际目录和权限。CLI 与插件共用 `pptd.js` 的解析、校验和导出实现，嵌套字段规则集中在 `pptd-schema.js`。CLI 的快速 SVG/PNG 预览仍是独立的草图渲染，正式模板预览使用 Office 渲染结果。
 
 `scripts/upstream-manifest.json` 固定上游提交，并逐项记录本地补丁、生成文件和仅属于本项目的模块。`scripts/check-upstream.mjs <upstream-checkout>` 检查完整模块清单、未改动模块、三份 Skill 文档，以及每个修改模块的上游哈希、本地哈希和可重放补丁。`index.js` 不再整文件豁免；存储与审计移至 `ppt-store.js`，交付恢复记录移至 `ppt-exports.js`。客户端由 `src` 构建并通过交互测试验证。
 

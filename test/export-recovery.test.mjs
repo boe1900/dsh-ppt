@@ -9,6 +9,7 @@ import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import * as plugin from '../lib/index.js';
 import * as preset from '../lib/preset.js';
 import { loadPptdProject } from '../lib/pptd.js';
+import { provideSessionProjections } from './helpers/session.mjs';
 
 async function fixture(t, scratch) {
   scratch ??= await mkdtemp(path.join(os.tmpdir(), 'dsh-export-recovery-'));
@@ -19,6 +20,7 @@ async function fixture(t, scratch) {
   ctx.provide('tools', { register: tool => tools.set(tool.name, tool) });
   ctx.provide('workingDirectory', { ensure: async () => workspace });
   ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: workspace }) });
+  provideSessionProjections(ctx);
   await ctx.plugin(SystemPrompt, { includeHarnessIdentity: false });
   await ctx.plugin(SkillRegistry);
   await ctx.plugin(plugin, { root: path.join(scratch, 'storage') });

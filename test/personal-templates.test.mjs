@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { unzipSync, strFromU8 } from 'fflate';
 import * as plugin from '../lib/index.js';
 import * as preset from '../lib/preset.js';
+import { provideSessionProjections } from './helpers/session.mjs';
 
 async function fixture(t, storageRoot) {
   const scratch = storageRoot ?? await mkdtemp(path.join(os.tmpdir(), 'dsh-ppt-personal-'));
@@ -30,6 +31,7 @@ async function fixture(t, storageRoot) {
   ctx.provide('workingDirectory', { ensure: async () => workspace });
   ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: workspace }) });
   ctx.provide('webServer', { register: route => { routes.set(route.path, route); return () => routes.delete(route.path); } });
+  provideSessionProjections(ctx);
   const prompt = ctx.plugin(SystemPrompt, { includeHarnessIdentity: false });
   const skills = ctx.plugin(SkillRegistry);
   await prompt;
