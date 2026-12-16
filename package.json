@@ -76,7 +76,7 @@
     "js-yaml": "^4.2.0",
     "pptxgenjs": "^4.0.1",
     "sharp": "^0.35.3",
-    "@deepseek-ai/libreoffice-kit": "0.1.5",
+    "@deepseek-ai/libreoffice-kit": "0.2.5",
     "fflate": "^0.8.3",
     "saxes": "6.0.0",
     "css-tree": "^3.2.1"
