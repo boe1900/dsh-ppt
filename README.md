@@ -3,18 +3,18 @@
 从 [dataelement/dsh-desktop](https://github.com/dataelement/dsh-desktop) 提取的独立 **DSH / DeepSeek Harness 插件**。一个包包含 PPT 按钮、模板选择、PPTD 编写与校验、预览和可编辑 PPTX 导出，无需 Electron 或原 Desktop 仓库。
 
 - 16 套模板、192 个版式，保留英文/中文 PPTD 示例和本地预览图。
-- 提供 DeepSeek Harness `0.2.1-rc.5` / `0.3.0-rc.2` 原生 **PPT 预设**；PPT 工具、Skill 和基础工作工具都随 preset 挂载。
+- 提供 DeepSeek Harness `0.2.1-rc.5` / `0.3.0-rc.3` 原生 **PPT 预设**；PPT 工具、Skill 和基础工作工具都随 preset 挂载。
 - 支持 AI 制作自定义模板、逐页预览、保存后继续编辑、更新原模板或另存为，以及模板包导入导出。
 - 保留原有文件授权、路径限制、写入哈希检查、版本记录和导出校验。
 - 提供 `dsh-pptd` 命令行和 `@cola1900/dsh-ppt/pptd` JavaScript API。
 
 ## 安装
 
-需要 Node.js `^22.19.0 || >=24.0.0`，以及 DeepSeek Harness Web / Desktop。DSH peer 依赖声明为 `^0.2.1-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2`，Cordis 为 `~4.0.5 || ~4.2.0`；开发依赖固定为 `0.3.0-rc.2`（Cordis `4.2.1`）。本次核心升级使用宿主的工作目录和沙箱策略服务，不再声明兼容旧的 `0.1.7` / `0.2.0` 接口。
+需要 Node.js `^22.19.0 || >=24.0.0`，以及 DeepSeek Harness Web / Desktop。DSH peer 依赖以下限 `>=0.2.1-rc.5` 声明，并为 `0.3` 到 `0.9` 的预发布版本（`^0.3.0-rc.0` … `^0.9.0-rc.0`）保留入口，不设置版本上限；Cordis 为 `^4.0.5`；开发依赖固定为 `0.3.0-rc.3`（Cordis `4.2.1`）。本次核心升级使用宿主的工作目录和沙箱策略服务，不再声明兼容旧的 `0.1.7` / `0.2.0` 接口。
 
 此版本只支持新版 Agent Preset 架构，不兼容旧版 `.agent-presets` 目录加载方式。
 
-验证基线为 `0.3.0-rc.2`，同时保持 `0.2.1-rc.5` 兼容。执行 `npm ci && npm run check` 可复现预设接入、模板上下文、可编辑 PPTX 导出和自定义模板生命周期测试。
+验证基线为 `0.3.0-rc.3`，同时保持 `0.2.1-rc.5` 兼容。执行 `npm ci && npm run check` 可复现预设接入、模板上下文、可编辑 PPTX 导出和自定义模板生命周期测试。
 
 从 [公共 npm 包](https://www.npmjs.com/package/@cola1900/dsh-ppt) 直接安装到目标 DSH profile：
 

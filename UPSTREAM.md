@@ -17,7 +17,7 @@
 
 Office 预览使用 `@deepseek-ai/libreoffice-kit@0.2.5`（与上游 0.3.0 基线一致）的公开 `renderImages` 返回结果按页发布预览，保留批次、页数、取消及资源预算检查，不修改宿主依赖。
 
-Harness 接口以 `0.3.0-rc.2` 为兼容和开发基线，同时保留对 `0.2.1-rc.5` 的 peer 声明。上游 `upgrade/harness-0.3.0-rc.1` 分支的 ppt-runtime 仅调整了 peer 版本范围，运行时代码无改动；本次同步放宽 DSH peer 至 `0.3.0-rc.1 || 0.3.0-rc.2`、Cordis 至 `~4.2.0`，并将 `@deepseek-ai/schemastery` 升级到 `~3.20.0`、`@deepseek-ai/libreoffice-kit` 升级到 `0.2.5` 以匹配 0.3.0 的原生引擎包。PPTD 工具通过宿主的 `workingDirectory` 与 `sandboxPolicy` 服务取得实际目录和权限。CLI 与插件共用 `pptd.js` 的解析、校验和导出实现，嵌套字段规则集中在 `pptd-schema.js`。CLI 的快速 SVG/PNG 预览仍是独立的草图渲染，正式模板预览使用 Office 渲染结果。
+Harness 接口以 `0.3.0-rc.3` 为兼容和开发基线，同时保留对 `0.2.1-rc.5` 的 peer 声明。DSH peer 范围改为下限 `>=0.2.1-rc.5` 并附带 `^0.3.0-rc.0` 至 `^0.9.0-rc.0` 的预发布入口，不设版本上限，避免每次 `0.3.0-rc.N` 发布都需要重新适配；宿主使用 `includePrerelease` 校验 peer，因此后续 rc 与 0.x 小版本都可直接通过。上游 `upgrade/harness-0.3.0-rc.1` 分支的 ppt-runtime 仅调整了 peer 版本范围，运行时代码无改动；Cordis 放宽为 `^4.0.5`，`@deepseek-ai/schemastery` 升级到 `~3.20.1`，`@deepseek-ai/libreoffice-kit` 保持 `0.2.5` 以匹配 0.3.0 的原生引擎包。PPTD 工具通过宿主的 `workingDirectory` 与 `sandboxPolicy` 服务取得实际目录和权限。CLI 与插件共用 `pptd.js` 的解析、校验和导出实现，嵌套字段规则集中在 `pptd-schema.js`。CLI 的快速 SVG/PNG 预览仍是独立的草图渲染，正式模板预览使用 Office 渲染结果。
 
 `scripts/upstream-manifest.json` 固定上游提交，并逐项记录本地补丁、生成文件和仅属于本项目的模块。`scripts/check-upstream.mjs <upstream-checkout>` 检查完整模块清单、未改动模块、三份 Skill 文档，以及每个修改模块的上游哈希、本地哈希和可重放补丁。`index.js` 不再整文件豁免；存储与审计移至 `ppt-store.js`，交付恢复记录移至 `ppt-exports.js`。客户端由 `src` 构建并通过交互测试验证。
 
